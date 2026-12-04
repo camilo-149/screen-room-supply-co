@@ -3,7 +3,6 @@ declare(strict_types=1);
 session_start();
 
 require __DIR__ . '/../includes/db.php';
-require __DIR__ . '/../includes/mailer.php';
 
 function h(?string $str): string {
     return htmlspecialchars($str ?? '', ENT_QUOTES, 'UTF-8');
@@ -265,8 +264,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'place
             ];
             $completedItems = $verifiedItems;
 
-            sendOrderEmails($completedOrder, $completedItems);
-
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -275,6 +272,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'place
             $summary  = loadCartSummary($pdo, $_SESSION['cart']);
         }
     }
+}
+
+/* ---------- Prepare EmailJS payload when order succeeds ---------- */
+$emailJsPayload = null;
+if ($completedOrder !== null) {
+    $itemLines = [];
+    foreach ($completedItems as $cItem) {
+        $optText = $cItem['option_label'] !== '' ? ' (' . $cItem['option_label'] . ')' : '';
+        $itemLines[] = $cItem['name'] . $optText . ' x' . $cItem['qty'] . ' ($' . number_format($cItem['line_total'], 2) . ')';
+    }
+
+    $emailJsPayload = [
+        'order_number'     => $completedOrder['order_number'],
+        'customer_name'    => $completedOrder['customer_name'],
+        'customer_email'   => $completedOrder['customer_email'],
+        'shipping_address' => $completedOrder['shipping_address'],
+        'order_details'    => "Order #: " . $completedOrder['order_number'] . "\n"
+                            . "Ship To: " . $completedOrder['shipping_address'] . "\n"
+                            . "Items: " . implode(', ', $itemLines),
+        'order_total'      => number_format($completedOrder['grand_total'], 2),
+    ];
 }
 ?>
 <!DOCTYPE html>
@@ -301,7 +319,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'place
             <h2>Thank you, <?= h($completedOrder['customer_name']) ?>!</h2>
             <p class="subtext">
                 Order <strong><?= h($completedOrder['order_number']) ?></strong> has been placed.
-                A confirmation will be sent to <strong><?= h($completedOrder['customer_email']) ?></strong>.
+                A confirmation has been recorded for <strong><?= h($completedOrder['customer_email']) ?></strong>.
             </p>
 
             <div class="confirm-meta-grid">
@@ -489,6 +507,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'place
         <span>(198) 490-2026</span>
     </div>
 </footer>
+
+<?php if ($emailJsPayload !== null): ?>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+    (function () {
+        const PUBLIC_KEY  = 'dllu90vDFzSWpOAki';
+        const SERVICE_ID  = 'service_c7bvpwa';
+        const TEMPLATE_ID = 'template_5d3yw0q';
+
+        const orderData = <?= json_encode($emailJsPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const sentKey   = 'emailjs_sent_' + orderData.order_number;
+
+        if (!sessionStorage.getItem(sentKey)) {
+            emailjs.init({ publicKey: PUBLIC_KEY });
+            emailjs.send(SERVICE_ID, TEMPLATE_ID, orderData)
+                .then(function () {
+                    sessionStorage.setItem(sentKey, '1');
+                    console.log('Admin order notification sent via EmailJS.');
+                })
+                .catch(function (error) {
+                    console.error('EmailJS failed:', error);
+                });
+        }
+    })();
+</script>
+<?php endif; ?>
 
 </body>
 </html>
