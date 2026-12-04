@@ -277,24 +277,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'place
 /* ---------- Prepare EmailJS payload when order succeeds ---------- */
 $emailJsPayload = null;
 if ($completedOrder !== null) {
-    $itemLines = [];
+    $itemRowsHtml = '';
     foreach ($completedItems as $cItem) {
-        $optText = $cItem['option_label'] !== '' ? ' (' . $cItem['option_label'] . ')' : '';
-        $itemLines[] = $cItem['name'] . $optText . ' x' . $cItem['qty'] . ' ($' . number_format($cItem['line_total'], 2) . ')';
+        $optHtml = $cItem['option_label'] !== ''
+            ? '<br><span style="font-size: 12px; color: #64748b;">' . h($cItem['option_label']) . '</span>'
+            : '';
+        $itemRowsHtml .= '<tr style="border-bottom: 1px solid #e2e8f0;">'
+            . '<td style="padding: 10px 4px;"><strong>' . h($cItem['name']) . '</strong>' . $optHtml . '</td>'
+            . '<td style="padding: 10px 4px; text-align: center;">' . (int) $cItem['qty'] . '</td>'
+            . '<td style="padding: 10px 4px; text-align: right;">$' . number_format($cItem['unit_price'], 2) . '</td>'
+            . '<td style="padding: 10px 4px; text-align: right;">$' . number_format($cItem['line_total'], 2) . '</td>'
+            . '</tr>';
     }
 
     $emailJsPayload = [
         'order_number'     => $completedOrder['order_number'],
+        'order_date'       => date('M j, Y g:i A', strtotime($completedOrder['created_at'])),
         'customer_name'    => $completedOrder['customer_name'],
         'customer_email'   => $completedOrder['customer_email'],
         'shipping_address' => $completedOrder['shipping_address'],
-        'order_details'    => "Order #: " . $completedOrder['order_number'] . "\n"
-                            . "Ship To: " . $completedOrder['shipping_address'] . "\n"
-                            . "Items: " . implode(', ', $itemLines),
+        'items_html'       => $itemRowsHtml,
+        'subtotal'         => number_format($completedOrder['subtotal'], 2),
+        'tax_amount'       => number_format($completedOrder['tax_amount'], 2),
         'order_total'      => number_format($completedOrder['grand_total'], 2),
     ];
 }
 ?>
+    
 <!DOCTYPE html>
 <html lang="en">
 <head>
