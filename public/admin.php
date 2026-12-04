@@ -12,7 +12,7 @@ function h(?string $s): string {
 }
 
 /* ---------- 1. Admin Authentication ---------- */
-$adminPassword = getenv('ADMIN_PASSWORD') ?: 'screenroomsupply2026';
+$adminPassword = getenv('ADMIN_PASSWORD') ?: '';
 $authError     = '';
 
 if (isset($_GET['logout'])) {
