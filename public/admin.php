@@ -334,7 +334,7 @@ foreach ($optRows as $opt) {
                 <div class="admin-grid">
                     <div class="admin-field">
                         <label for="name">Product Name *</label>
-                        <input type="text" id="name" name="name" required placeholder="e.g., LUMEN-X 8K Laser Projector">
+                        <input type="text" id="name" name="name" required placeholder="LUMEN-X 8K Laser Projector">
                     </div>
 
                     <div class="admin-field">
@@ -348,7 +348,7 @@ foreach ($optRows as $opt) {
 
                     <div class="admin-field">
                         <label for="brand">Brand / Manufacturer</label>
-                        <input type="text" id="brand" name="brand" placeholder="e.g., XUDIO Inc.">
+                        <input type="text" id="brand" name="brand" placeholder="XUDIO Inc.">
                     </div>
 
                     <div class="admin-field">
