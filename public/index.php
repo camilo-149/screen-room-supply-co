@@ -268,7 +268,7 @@ function renderProductCard(array $p): void {
 
                 <div class="dropdown-actions">
                     <button type="submit" class="search-btn">Apply</button>
-                    <a href="index.php">Reset</a>
+                    <a href="#" id="reset-filters-btn">Reset</a>
                 </div>
             </div>
         </details>
@@ -330,7 +330,7 @@ function renderProductCard(array $p): void {
         <?php endif; ?>
     </main>
 
-    <script>
+<script>
         // Optional helper button to expand or collapse all category drawers at once
         const toggleBtn = document.getElementById('toggle-all-cats');
         if (toggleBtn) {
@@ -340,7 +340,34 @@ function renderProductCard(array $p): void {
                 panels.forEach(p => p.open = !anyOpen);
             });
         }
+
+        // Clear checked filters and sort without reloading the page
+        const resetFiltersBtn = document.getElementById('reset-filters-btn');
+        if (resetFiltersBtn) {
+            resetFiltersBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                const dropdown = this.closest('.dropdown');
+                if (!dropdown) return;
+
+                dropdown.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    cb.checked = false;
+                });
+
+                const sortSelect = dropdown.querySelector('select[name="sort"]');
+                if (sortSelect) {
+                    sortSelect.value = 'default';
+                }
+
+                const summary = dropdown.querySelector('summary');
+                if (summary) {
+                    summary.textContent = 'Sorting and filtering';
+                }
+            });
+        }
     </script>
+
+<footer class="site-footer">
 
 <footer class="site-footer">
     <div class="footer-title">&copy; <?= date('Y') ?> SCREEN ROOM SUPPLY CO.</div>
