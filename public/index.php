@@ -123,8 +123,8 @@ foreach ($products as $p) {
 $categoryDescriptions = [
     'audio'              => 'Dolby Atmos soundbars, bipole surrounds, subwoofers & reference multi-channel theater systems.',
     'projectors-screens' => '2K LED, 4K laser, and IMAX dual-laser cinema projectors bundled with fixed-frame screens.',
-    'seating'            => 'Stationary VIP rows, heated leather recliners with tray tables & 4D haptic motion seats.',
-    'concession'         => 'Commercial popcorn kettles, butter warmers, candy displays, slushie & touchscreen drink stations.'
+    'seating'            => 'Stationary lounge chairs, heated leather recliners with tray tables & 4D haptic motion seats.',
+    'concession'         => 'Commercial popcorn machines, butter dispenser, candy displays, slushie & touchscreen drink stations.'
 ];
 
 /* Helper to render a single product card */
